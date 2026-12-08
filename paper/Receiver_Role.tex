@@ -1,6 +1,11 @@
 \documentclass{article}
 \usepackage{graphicx,booktabs}
 \usepackage[accepted]{icml2024}
+% Course submission: keep the named byline and use the ICML review ruler.
+\AddToShipoutPicture{\AtTextUpperLeft{%
+  \icmlruleroffset=\dimexpr\textheight+5.2pt\relax
+  \color[rgb]{.7,.7,.7}%
+  \put(\LenToUnit{-35pt},\LenToUnit{-\icmlruleroffset}){\icmlruler{\icmlrulercount}}}}
 \icmltitlerunning{Forecasting Fantasy Receivers Through Their Role}
 \begin{document}
 \twocolumn[
@@ -78,4 +83,6 @@ Eligibility excludes early-season starts and low-volume receivers without three 
 \noindent Koh, P. W., Nguyen, T., Tang, Y. S., Mussmann, S., Pierson, E., Kim, B., and Liang, P. Concept Bottleneck Models. In \emph{ICML}, 2020. \url{https://proceedings.mlr.press/v119/koh20a.html}.
 
 \smallskip\noindent nflverse contributors. Regular-season weekly player statistics and play-by-play, 2017--2025. \url{https://github.com/nflverse/nflverse-data/releases}.
+\section*{AI Declaration}
+ChatGPT-6.2 Astra was used in the assistance of this project. ChatGPT was requested to generate the code based on the specifications I gave it. The one area ChatGPT expanded upon my specifications was the creation of the demo itself which runs locally. I did not prompt this inclusion but thought it was a good fit and worked well do to the use case being for those who are not necessarily technically inclined. ChatGPT also was tasked with proof reading and the conversion of my writeup into LaTeX according to the ICML template. Lastly, ChatGPT was tasked with pushing the code to my github repo. I verified the outputs of ChatGPT with a visual inspection of the code, entering debug mode to ensure data appeared appropriate at each stage, and verified the outputs of the demo with historical information.
 \end{document}
