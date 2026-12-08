@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receiver start/sit comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ee;color:#192c31;font:16px/1.5 'Source Sans 3',Arial,sans-serif}main{max-width:900px;margin:0 auto;padding:44px 22px}h1,h2,p{margin:0 0 12px}h1{font:600 clamp(32px,5vw,48px)/1.08 Georgia,serif;letter-spacing:-.04em}header{max-width:690px;margin-bottom:26px}header p,.note{color:#495d60}.tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0}select{border:1px solid #889b98;border-radius:5px;background:white;color:#152f34;padding:8px;max-width:100%;font:inherit}button{border:1px solid #466560;color:#154942;border-radius:5px;padding:9px 14px;background:#fff;cursor:pointer;font:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:#fff;border:1px solid #c9d3cf;border-top:4px solid #28645c;border-radius:7px;padding:20px}.card h2{font-size:15px}.player{width:100%}.chance{font:600 42px/1.2 Georgia,serif;color:#164d46;margin-top:18px}.concept{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;margin-top:14px}.concept span{font-size:14px;color:#425b5a}.concept select{font-size:14px}.pick{margin:18px 0;background:#dceae4;border-left:4px solid #28645c;padding:13px 16px}.note{font-size:14px}details{margin-top:20px}summary{cursor:pointer}select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #3e82a4} @media(max-width:650px){main{padding:24px 14px}.grid{grid-template-columns:1fr}}</style>
+<main><header><h1>Which receiver would you start?</h1><p>Compare the chance of scoring at least 15 PPR points. Pick two receivers from the same historical week, then change a role assumption to see how the choice shifts.</p></header>
+<div class="tools"><label>Game week <select id="week"></select></label><button id="reset">Reset assumptions</button></div>
+<div class="grid" id="cards"></div><div class="pick" id="pick" aria-live="polite"></div>
+<details id="reveal"><summary>Reveal actual outcomes</summary><p id="actual"></p></details>
+<p class="note">Forecasts use each receiver’s preceding three team games. Choosing “Yes” or “No” fixes one concept and keeps the other forecasts in place. Edited chances are hypothetical.</p></main>
+<script>
+const weeks=/*DATA*/, rates=/*RATES*/;
+const labels=['At least 8 targets','At least one deep target (20+ air yards)','At least one red-zone target (inside the 20, including the 20)'];
+const el=id=>document.getElementById(id), pct=x=>(100*x).toFixed(1)+'%';
+function option(text,value){return new Option(text,value)}
+const week=el('week');
+for(const key of Object.keys(weeks))week.add(option(key,key));
+function buildCard(i){
+ const card=document.createElement('section');card.className='card';
+ card.innerHTML='<h2>Receiver '+(i===0?'A':'B')+'</h2><select class="player" id="player'+i+'" aria-label="Receiver '+(i+1)+'"></select><div class="chance" id="chance'+i+'"></div><div>Chance of 15+ PPR points</div>';
+ labels.forEach((label,j)=>{const row=document.createElement('label');row.className='concept';
+ row.innerHTML='<div>'+label+'<br><span id="role'+i+j+'"></span></div><select aria-label="'+label+' for receiver '+(i+1)+'" id="set'+i+j+'"><option value="">Forecast</option><option value="1">Yes</option><option value="0">No</option></select>';
+ row.querySelector('select').onchange=draw;card.append(row)});el('cards').append(card);
+}
+function clearSide(i){for(let j=0;j<3;j++)el('set'+i+j).value=''}
+function loadWeek(){
+ const data=weeks[week.value];
+ for(let i=0;i<2;i++){const box=el('player'+i);box.replaceChildren(...data.map((r,k)=>option(r[0],k)));
+ const ranked=data.map((r,k)=>[r[1],k]).sort((a,b)=>b[0]-a[0]);const example=week.value==='2025 · Week 12'?data.findIndex(r=>r[0].startsWith(['Emeka Egbuka','George Pickens'][i])):-1;box.value=example>=0?example:ranked[i][1];clearSide(i);
+ box.onchange=()=>{if(box.value===el('player'+(1-i)).value){const other=el('player'+(1-i));other.value=box.value==='0'?'1':'0';clearSide(1-i)}clearSide(i);el('reveal').open=false;draw()}}
+ el('reveal').open=false;draw();
+}
+function score(p){return rates.reduce((sum,rate,k)=>sum+rate*p.reduce((w,x,j)=>w*((k>>(2-j))&1?x:1-x),1),0)}
+function draw(){const names=[],scores=[],actual=[];let edited=false;
+ for(let i=0;i<2;i++){const r=weeks[week.value][Number(el('player'+i).value)];names.push(r[0]);const p=[];
+ for(let j=0;j<3;j++){const setting=el('set'+i+j).value;edited ||= setting!=='';p.push(setting===''?r[j+1]:Number(setting));el('role'+i+j).textContent='Pregame '+pct(r[j+1])}
+ scores.push(score(p));el('chance'+i).textContent=pct(scores[i]);actual.push(r[0]+' scored '+r[7].toFixed(1)+' PPR. Volume / deep / red zone: '+r.slice(4,7).map(v=>v?'yes':'no').join(' / ')+'.')}
+ const winner=scores[0]>=scores[1]?0:1;el('pick').textContent=(edited?'Edited scenario. ':'Pregame forecast. ')+(Math.abs(scores[0]-scores[1])<1e-12?'Both receivers have the same chance.':'Start '+names[winner]+' for the 15-point goal.');el('actual').textContent=actual.join(' ');
+}
+buildCard(0);buildCard(1);week.value='2025 · Week 12';week.onchange=loadWeek;el('reset').onclick=()=>{clearSide(0);clearSide(1);draw()};loadWeek();
+</script></html>

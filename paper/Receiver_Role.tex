@@ -1,0 +1,81 @@
+\documentclass{article}
+\usepackage{graphicx,booktabs}
+\usepackage[accepted]{icml2024}
+\icmltitlerunning{Forecasting Fantasy Receivers Through Their Role}
+\begin{document}
+\twocolumn[
+\icmltitle{Forecasting Fantasy Receivers Through Their Role:\\A Concept Bottleneck for Start/Sit Decisions}
+\begin{icmlauthorlist}
+\icmlauthor{Devin Lepur}{ucsd}
+\end{icmlauthorlist}
+\icmlaffiliation{ucsd}{University of California San Diego}
+\vskip 0.3in
+]
+\footnotetext{University of California San Diego. DSC 291 course project.}
+
+\begin{abstract}
+A fantasy manager choosing between receivers may want to know whether a recommendation depends on target volume, deep usage, or scoring-area opportunities. We forecast three observable aspects of a receiver's role and use their probabilities to estimate his chance of scoring at least 15 points in point-per-reception (PPR) scoring. Across 3,632 receiver-games in two held-out NFL seasons, this bottleneck ranked the successful receiver higher in 76.6\% of same-week pairs where exactly one reached 15 points. A direct model achieved 76.8\%. In retrospective interventions, supplying the observed high-volume indicator produced the largest reduction in probability error. The experiment distinguishes uncertainty about opportunity from uncertainty about turning it into points.
+\end{abstract}
+
+\section{The start/sit question}
+Two receivers can have similar recent workloads but different paths to a strong fantasy game. A high-volume receiver may accumulate receptions even without scoring. Another can clear the same threshold on a long completion or a touchdown. Our decision rule starts the receiver with the higher predicted probability of reaching 15 PPR points. Maximizing expected points or winning a particular fantasy matchup would require a different outcome.
+
+Koh et al.\ (2020) introduce concept bottleneck models, which predict human-interpretable concepts and then predict an outcome using those concepts. Following their independent training approach, we fit role predictors from historical data and learn the scoring relationship from observed concept labels. This gives each prediction three quantities a manager can inspect and revise.
+
+\section{Data and pregame eligibility}
+We combine nflverse weekly player statistics and play-by-play from nine regular seasons. At the start of each week we consider a player if his latest recorded team and position identify him as a WR for a team playing that week and he drew at least three targets across that team's preceding three games. Three same-season team games must already exist. Byes are skipped. The candidate rule uses only earlier weeks, retaining eligible players who receive zero targets or miss the upcoming game. Labels credit production to the forecast team. This rule can temporarily retain unavailable or recently moved players.
+
+The four inputs are the receiver's average targets, target share, deep targets, and red-zone targets over those three games. Missing player rows contribute zero. Target share is the receiver's fraction of his team's targets in each game. The model receives no opponent statistics, team pace, snap counts, player identity, or injury report. Weekly PPR points define the binary outcome. The three concept labels for the forecast game are:
+\begin{itemize}
+\item \textbf{Volume:} eight or more targets.
+\item \textbf{Deep usage:} at least one target with 20 or more air yards, regardless of completion.
+\item \textbf{Red-zone usage:} at least one target on a play starting 1--20 yards from the opposing goal line.
+\end{itemize}
+Play-derived counts use pass plays with an identified receiver and exclude two-point tries. An unrecorded air distance cannot qualify a target as deep.
+
+\section{Model and evaluation}
+Three standardized logistic regressions estimate the concept probabilities from the same four inputs. For each of the eight possible binary role combinations, the second stage estimates the fraction of training examples reaching 15 points. We smooth each fraction with ten pseudo-observations at the training outcome rate. The pregame forecast is the weighted average of those eight rates. The weights come from multiplying the corresponding predicted concept probabilities or their complements. This treats the three concepts as conditionally independent given recent usage, an approximation since one target can also be both deep and in the red zone. Only concept probabilities enter this stage.
+
+We train on 10,493 receiver-games from 2017--2022, evaluate the fixed architecture on 1,870 games from 2023, and report test performance on 2024--2025. Baselines are the training success rate and a standardized logistic regression that directly predicts the outcome from the same four inputs. We use mean squared probability error (Brier score), area under the ROC curve (AUC), and the fraction of same-week pairs for which the successful player is ranked higher. The pair metric includes pairs with one success and one failure and gives half credit for ties.
+
+\section{Results}
+In the test set, 606 of 3,632 receiver-games reached 15 points (16.7\%). Both learned models improved on the base rate (Table~\ref{tab:main}). Among 60,569 informative pairs the direct model ranked correctly 76.8\% of the time, compared with 76.6\% for the bottleneck. The bottleneck's Brier score exceeded the direct model's by 0.0006. A paired bootstrap resampling whole season-weeks 5,000 times gave a 95\% percentile interval of $[-0.0006,0.0018]$. This interval describes variation over the observed weeks conditional on the fitted models. The validation Brier scores were 0.1189 and 0.1181, respectively.
+
+\begin{table}[t]
+\caption{Pregame test forecasts. Lower Brier scores and higher AUC and pair accuracy are better.}
+\label{tab:main}\centering\small
+\begin{tabular}{lrrr}\toprule
+Forecast & Brier & AUC & Pair accuracy\\\midrule
+Training base rate & .1390 & .500 & 50.0\%\\
+Direct logistic & .1212 & .768 & 76.8\%\\
+Role bottleneck & .1218 & .767 & 76.6\%\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Correcting concepts.}
+For each held-out game we replace one forecast probability with the actual binary concept while keeping the other two probabilities fixed. We also replace all three together (Table~\ref{tab:fix}). Volume was both the best-ranked concept (AUC .822, versus .685 for deep usage and .684 for red-zone usage) and the most useful one to know. Supplying its observed value reduced Brier error by .0230, compared with .0099 for red-zone usage and .0059 for deep usage. These interventions reveal how the model uses information that becomes known after kickoff. They do not estimate what would happen if a coach assigned extra targets to the receiver.
+
+\begin{table}[t]
+\caption{Retrospective corrections to the bottleneck on the same test games. Gain is the reduction from its pregame Brier score.}
+\label{tab:fix}\centering\small
+\begin{tabular}{lrr}\toprule
+Concept supplied & Brier & Gain\\\midrule
+High target volume & .0989 & .0230\\
+Deep usage & .1159 & .0059\\
+Red-zone usage & .1119 & .0099\\
+All three & .0918 & .0300\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A decision the bottleneck missed.}
+In Week 12 of 2025 the model favored Emeka Egbuka over George Pickens, 42.9\% to 36.7\%. It assigned Egbuka the higher chance on all three concepts. Both drew at least eight targets. Supplying that fact alone raised their forecasts to 54.9\% and 52.7\%, preserving the original order. Egbuka scored 6.2 PPR points and Pickens scored 29.6. Knowing opportunity improved aggregate forecasts, yet left considerable uncertainty about this individual choice.
+
+\section{Interpretation and limits}
+The bottleneck retained much of the direct model's ranking performance while making the role assumptions explicit. Its advantage is that a manager can trace a recommendation and ask how it changes under another role forecast. The comparison is limited to a simple direct model. It does not establish parity with richer projection systems.
+
+Eligibility excludes early-season starts and low-volume receivers without three recent targets. The all-pairs evaluation includes combinations that would rarely compete for the same lineup spot, and its pairs share players. The binary target gives the same credit to a 15-point and a 30-point performance. Finally, even perfect concept labels leave uncertainty about catches, yards, and touchdowns. The included historical demo lets a reader inspect this distinction for two receivers of their choice.
+\section*{References}
+\noindent Koh, P. W., Nguyen, T., Tang, Y. S., Mussmann, S., Pierson, E., Kim, B., and Liang, P. Concept Bottleneck Models. In \emph{ICML}, 2020. \url{https://proceedings.mlr.press/v119/koh20a.html}.
+
+\smallskip\noindent nflverse contributors. Regular-season weekly player statistics and play-by-play, 2017--2025. \url{https://github.com/nflverse/nflverse-data/releases}.
+\end{document}
