@@ -58,8 +58,7 @@ Role bottleneck & .1218 & .767 & 76.6\%\\\bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Correcting concepts.}
-For each held-out game we replace one forecast probability with the actual binary concept while keeping the other two probabilities fixed. We also replace all three together (Table~\ref{tab:fix}). Volume was both the best-ranked concept (AUC .822, versus .685 for deep usage and .684 for red-zone usage) and the most useful one to know. Supplying its observed value reduced Brier error by .0230, compared with .0099 for red-zone usage and .0059 for deep usage. These interventions reveal how the model uses information that becomes known after kickoff. They do not estimate what would happen if a coach assigned extra targets to the receiver.
+To measure how much each role forecast matters, we replace one predicted concept probability at a time with its observed binary value in each held-out game, keeping the other two probabilities fixed. We also replace all three together (Table~\ref{tab:fix}). Volume was both the best-ranked concept (AUC .822, versus .685 for deep usage and .684 for red-zone usage) and the most useful one to know. Supplying its observed value reduced Brier error by .0230, compared with .0099 for red-zone usage and .0059 for deep usage. These interventions reveal how the model uses information that becomes known after kickoff. They do not estimate what would happen if a coach assigned extra targets to the receiver.
 
 \begin{table}[t]
 \caption{Retrospective corrections to the bottleneck on the same test games. Gain is the reduction from its pregame Brier score.}
@@ -74,8 +73,7 @@ All three & .0918 & .0300\\\bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{A decision the bottleneck missed.}
-In Week 12 of 2025 the model favored Emeka Egbuka over George Pickens, 42.9\% to 36.7\%. It assigned Egbuka the higher chance on all three concepts. Both drew at least eight targets. Supplying that fact alone raised their forecasts to 54.9\% and 52.7\%, preserving the original order. Egbuka scored 6.2 PPR points and Pickens scored 29.6. Knowing opportunity improved aggregate forecasts, yet left considerable uncertainty about this individual choice.
+In Week 12 of 2025, the model favored Emeka Egbuka over George Pickens, 42.9\% to 36.7\%. It assigned Egbuka the higher chance on all three concepts. Both drew at least eight targets. Supplying that fact alone raised their forecasts to 54.9\% and 52.7\%, preserving the original order. Egbuka scored 6.2 PPR points and Pickens scored 29.6. Knowing opportunity improved aggregate forecasts, yet left considerable uncertainty about this individual choice.
 
 \section{Interpretation and limits}
 The bottleneck retained much of the direct model's ranking performance while making the role assumptions explicit. Its advantage is that a manager can trace a recommendation and ask how it changes under another role forecast. The comparison is limited to a simple direct model. It does not establish parity with richer projection systems.
